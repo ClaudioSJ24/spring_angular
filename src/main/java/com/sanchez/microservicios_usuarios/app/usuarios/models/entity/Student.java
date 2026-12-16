@@ -22,6 +22,23 @@ public class Student {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
+    public Student() {
+    }
+
+    public Student(Long id,
+                   String name,
+                   String lastName,
+                   String email,
+                   LocalDateTime createdAt,
+                   LocalDateTime updatedAt) {
+        this.id = id;
+        this.name = name;
+        this.lastName = lastName;
+        this.email = email;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+    }
+
     @PrePersist
     public void prePersist() {
         this.createdAt = LocalDateTime.now();
