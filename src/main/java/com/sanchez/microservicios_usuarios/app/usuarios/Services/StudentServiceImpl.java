@@ -1,14 +1,19 @@
 package com.sanchez.microservicios_usuarios.app.usuarios.Services;
 
+import com.sanchez.microservicios_usuarios.app.usuarios.exceptions.DuplicateResourceException;
+import com.sanchez.microservicios_usuarios.app.usuarios.exceptions.NotFoundException;
 import com.sanchez.microservicios_usuarios.app.usuarios.models.Mappers;
-import com.sanchez.microservicios_usuarios.app.usuarios.models.dto.StudentDto;
+import com.sanchez.microservicios_usuarios.app.usuarios.models.dto.StudentRequest;
+import com.sanchez.microservicios_usuarios.app.usuarios.models.dto.StudentResponse;
 import com.sanchez.microservicios_usuarios.app.usuarios.models.entity.Student;
 import com.sanchez.microservicios_usuarios.app.usuarios.repositories.StudentRepository;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Optional;
 
 @Service
 public class StudentServiceImpl implements StudentService {
@@ -21,49 +26,75 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<StudentDto> findAll() {
+    public Page<StudentResponse> findAll(Pageable pageable) {
 
-        return this.studentRepository.findAll()
-                .stream()
-                .map(Mappers::toStudentDto)
-                .toList();
+        return studentRepository.findAll(pageable)
+                .map(Mappers::toResponse);
+
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<StudentDto> findById(Long id) {
-        return  this.studentRepository.findById(id).map(Mappers::toStudentDto);
-    }
+    public StudentResponse findById(Long id) {
 
-    @Override
-    @Transactional
-    public StudentDto create(StudentDto studentDto) {
-
-        return  Mappers.toStudentDto(this.studentRepository.save(Mappers.toStudent(studentDto)));
+        return studentRepository.findById(id)
+                .map(Mappers::toResponse)
+                .orElseThrow(() -> notFoundId(id));
 
     }
 
     @Override
     @Transactional
-    public Optional<StudentDto> update(Long id, StudentDto dto) {
-        return this.studentRepository.findById(id)
-                .map(student -> {
-                    student.setName(dto.name());
-                    student.setLastName(dto.lastName());
-                    student.setEmail(dto.email());
-                    //saveAndFlush validar con save
-                    //return Mappers.toStudentDto(this.studentRepository.saveAndFlush(student));
-                    return Mappers.toStudentDto(this.studentRepository.save(student));
-                });
+    public StudentResponse create(StudentRequest request) {
+
+        String email = Mappers.normalizeEmail(request.email());
+
+        if (studentRepository.existsByEmail(email)) {
+            throw duplicatedEmail(email);
+        }
+        return Mappers.toResponse(studentRepository.save(Mappers.toEntity(request)));
     }
 
     @Override
     @Transactional
-    public boolean deleteById(Long id) {
+    public StudentResponse update(Long id, StudentRequest request) {
+
+        Student studentUpdate = studentRepository.findById(id)
+                .orElseThrow(() -> notFoundId(id));
+
+        String email = Mappers.normalizeEmail(request.email());
+
+        if (studentRepository.existsByEmailAndIdNot(email, id)) {
+
+            throw duplicatedEmail(email);
+
+        }
+
+        studentUpdate.setName(request.name());
+        studentUpdate.setLastName(request.lastName());
+        studentUpdate.setEmail(request.email());
+
+        return Mappers.toResponse(studentRepository.save(studentUpdate));
+
+        //Validate return Mappers.toResponse(studentRepository.saveAndFlush(student));
+    }
+
+    @Override
+    @Transactional
+    public void deleteById(Long id) {
+
         if (!studentRepository.existsById(id)) {
-            return false;
+            throw notFoundId(id);
         }
         studentRepository.deleteById(id);
-        return true;
+    }
+
+
+    private NotFoundException notFoundId(Long id) {
+        return new NotFoundException("Student with" + id + " no found");
+    }
+
+    private DuplicateResourceException duplicatedEmail(String email) {
+        return new DuplicateResourceException("A student with that email already exists " + email);
     }
 }

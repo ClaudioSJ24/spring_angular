@@ -1,13 +1,14 @@
 package com.sanchez.microservicios_usuarios.app.usuarios.models;
 
-import com.sanchez.microservicios_usuarios.app.usuarios.models.dto.StudentDto;
+import com.sanchez.microservicios_usuarios.app.usuarios.models.dto.StudentRequest;
+import com.sanchez.microservicios_usuarios.app.usuarios.models.dto.StudentResponse;
 import com.sanchez.microservicios_usuarios.app.usuarios.models.entity.Student;
 
 public final class Mappers {
 
-     public static StudentDto toStudentDto(Student student){
+     public static StudentResponse toResponse(Student student){
 
-        return new StudentDto(
+        return new StudentResponse(
                 student.getId(),
                 student.getName(),
                 student.getLastName(),
@@ -17,14 +18,17 @@ public final class Mappers {
         );
     }
 
-    public static Student toStudent(StudentDto dto) {
-        // id y fechas los controla el servidor
-        return new Student(null,
+    public static Student toEntity(StudentRequest dto) {
+        // id and dates are controlled by the server
+        return new Student(
                 dto.name(),
                 dto.lastName(),
-                dto.email(),
-                null,
-                null);
+                dto.email()
+                );
+    }
+
+    public static String normalizeEmail(String email) {
+        return email.trim().toLowerCase();
     }
 
 }

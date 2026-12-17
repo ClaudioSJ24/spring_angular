@@ -1,7 +1,9 @@
 package com.sanchez.microservicios_usuarios.app.usuarios.models.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.Temporal;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
 import java.util.Date;
@@ -13,30 +15,41 @@ public class Student {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false, length = 100)
     private String name;
-    @Column(name = "last_name")
+
+    @Column(name = "last_name", nullable = false, length = 100)
     private String lastName;
+
+    @Column(nullable = false, unique = true, length = 150)
     private String email;
+
+    @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
     public Student() {
     }
 
-    public Student(Long id,
+    public Student(
+                    //Long id,
                    String name,
                    String lastName,
-                   String email,
-                   LocalDateTime createdAt,
-                   LocalDateTime updatedAt) {
-        this.id = id;
+                   String email
+                   //LocalDateTime createdAt,
+                   //LocalDateTime updatedAt
+    ) {
+        //this.id = id;
         this.name = name;
         this.lastName = lastName;
         this.email = email;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
+       // this.createdAt = createdAt;
+       // this.updatedAt = updatedAt;
     }
 
     @PrePersist

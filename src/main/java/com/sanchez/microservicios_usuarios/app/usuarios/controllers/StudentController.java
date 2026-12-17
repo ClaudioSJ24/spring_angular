@@ -1,16 +1,18 @@
 package com.sanchez.microservicios_usuarios.app.usuarios.controllers;
 
 import com.sanchez.microservicios_usuarios.app.usuarios.Services.StudentService;
-import com.sanchez.microservicios_usuarios.app.usuarios.models.Mappers;
-import com.sanchez.microservicios_usuarios.app.usuarios.models.dto.StudentDto;
-import com.sanchez.microservicios_usuarios.app.usuarios.models.entity.Student;
+import com.sanchez.microservicios_usuarios.app.usuarios.models.dto.StudentRequest;
+import com.sanchez.microservicios_usuarios.app.usuarios.models.dto.StudentResponse;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/students")
@@ -23,47 +25,43 @@ public class StudentController {
     }
 
     @GetMapping
-    public ResponseEntity<?> getAllStudents( @RequestBody StudentDto studentDto){
+    public ResponseEntity<?> getAllStudents(@PageableDefault(size = 2, sort = "id") Pageable pageable)
+    {
 
-        return ResponseEntity.ok().body(this.studentService.findAll());
+        return ResponseEntity.ok().body(studentService.findAll(pageable));
+
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<?> getByIdStudent(@PathVariable Long id){
 
-        return studentService.findById(id)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+        return ResponseEntity.ofNullable(studentService.findById(id));
+
     }
 
     @PostMapping
-    public ResponseEntity<StudentDto> createStudent(@RequestBody StudentDto studentDto){
+    public ResponseEntity<?> createStudent(@Valid @RequestBody StudentRequest studentRequest){
 
-        StudentDto created = studentService.create(studentDto);
+        StudentResponse createdStudentResponse = studentService.create(studentRequest);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{id}").buildAndExpand(created.id()).toUri();
-        return ResponseEntity.created(location).body(created);
+                .path("/{id}")
+                .buildAndExpand(createdStudentResponse.id()).toUri();
 
+        return ResponseEntity.created(location).body(createdStudentResponse);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateStudent(@PathVariable Long id, @RequestBody StudentDto studentDto){
+    public ResponseEntity<?> updateStudent(@PathVariable Long id, @Valid @RequestBody StudentRequest studentRequest){
 
-        return studentService.update(id, studentDto)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+        return ResponseEntity.ofNullable(studentService.update(id, studentRequest));
 
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteByIdStudent(@PathVariable Long id){
-
-        return studentService.deleteById(id)
-                ? ResponseEntity.noContent().build()
-                : ResponseEntity.notFound().build();
-
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        studentService.deleteById(id);
     }
-
 
 
 
