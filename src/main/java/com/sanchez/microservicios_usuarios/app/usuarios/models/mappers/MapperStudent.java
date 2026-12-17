@@ -1,10 +1,10 @@
-package com.sanchez.microservicios_usuarios.app.usuarios.models;
+package com.sanchez.microservicios_usuarios.app.usuarios.models.mappers;
 
 import com.sanchez.microservicios_usuarios.app.usuarios.models.dto.StudentRequest;
 import com.sanchez.microservicios_usuarios.app.usuarios.models.dto.StudentResponse;
 import com.sanchez.microservicios_usuarios.app.usuarios.models.entity.Student;
 
-public final class Mappers {
+public final class MapperStudent {
 
      public static StudentResponse toResponse(Student student){
 

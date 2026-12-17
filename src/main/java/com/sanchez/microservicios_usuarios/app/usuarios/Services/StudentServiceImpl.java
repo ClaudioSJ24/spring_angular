@@ -2,7 +2,7 @@ package com.sanchez.microservicios_usuarios.app.usuarios.Services;
 
 import com.sanchez.microservicios_usuarios.app.usuarios.exceptions.DuplicateResourceException;
 import com.sanchez.microservicios_usuarios.app.usuarios.exceptions.NotFoundException;
-import com.sanchez.microservicios_usuarios.app.usuarios.models.Mappers;
+import com.sanchez.microservicios_usuarios.app.usuarios.models.mappers.MapperStudent;
 import com.sanchez.microservicios_usuarios.app.usuarios.models.dto.StudentRequest;
 import com.sanchez.microservicios_usuarios.app.usuarios.models.dto.StudentResponse;
 import com.sanchez.microservicios_usuarios.app.usuarios.models.entity.Student;
@@ -13,6 +13,12 @@ import org.springframework.data.domain.Pageable;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -29,7 +35,7 @@ public class StudentServiceImpl implements StudentService {
     public Page<StudentResponse> findAll(Pageable pageable) {
 
         return studentRepository.findAll(pageable)
-                .map(Mappers::toResponse);
+                .map(MapperStudent::toResponse);
 
     }
 
@@ -38,22 +44,46 @@ public class StudentServiceImpl implements StudentService {
     public StudentResponse findById(Long id) {
 
         return studentRepository.findById(id)
-                .map(Mappers::toResponse)
+                .map(MapperStudent::toResponse)
                 .orElseThrow(() -> notFoundId(id));
 
     }
 
     @Override
-    @Transactional
-    public StudentResponse create(StudentRequest request) {
+    public List<StudentResponse> createAll(List<StudentRequest> requests) {
+        // 1. Normalized emails, in the same order as the list
+        List<String> emails = requests.stream()
+                .map(r -> MapperStudent.normalizeEmail(r.email()))
+                .toList();
 
-        String email = Mappers.normalizeEmail(request.email());
+        // 2. Duplicates within the list itself
+        Set<String> seen = new HashSet<>();
+        Set<String> repeatedInRequest = emails.stream()
+                .filter(e -> !seen.add(e))
+                .collect(Collectors.toCollection(LinkedHashSet::new));
 
-        if (studentRepository.existsByEmail(email)) {
-            throw duplicatedEmail(email);
+        if (!repeatedInRequest.isEmpty()) {
+            throw new DuplicateResourceException(
+                    "Repeated emails in the application: " + String.join(", ", repeatedInRequest));
         }
-        return Mappers.toResponse(studentRepository.save(Mappers.toEntity(request)));
+
+        // 3. Duplicates against the database (a single query)
+        List<String> existing = studentRepository.findExistingEmails(emails);
+        if (!existing.isEmpty()) {
+            throw new DuplicateResourceException(
+                    "There are already students with the email addresses: " + String.join(", ", existing));
+        }
+
+        // 4. Save all
+        List<Student> entities = requests.stream()
+                .map(MapperStudent::toEntity)
+                .toList();
+
+        return studentRepository.saveAll(entities).stream()
+                .map(MapperStudent::toResponse)
+                .toList();
     }
+
 
     @Override
     @Transactional
@@ -62,7 +92,7 @@ public class StudentServiceImpl implements StudentService {
         Student studentUpdate = studentRepository.findById(id)
                 .orElseThrow(() -> notFoundId(id));
 
-        String email = Mappers.normalizeEmail(request.email());
+        String email = MapperStudent.normalizeEmail(request.email());
 
         if (studentRepository.existsByEmailAndIdNot(email, id)) {
 
@@ -74,7 +104,7 @@ public class StudentServiceImpl implements StudentService {
         studentUpdate.setLastName(request.lastName());
         studentUpdate.setEmail(request.email());
 
-        return Mappers.toResponse(studentRepository.save(studentUpdate));
+        return MapperStudent.toResponse(studentRepository.save(studentUpdate));
 
         //Validate return Mappers.toResponse(studentRepository.saveAndFlush(student));
     }
@@ -91,7 +121,7 @@ public class StudentServiceImpl implements StudentService {
 
 
     private NotFoundException notFoundId(Long id) {
-        return new NotFoundException("Student with" + id + " no found");
+        return new NotFoundException("Student with " + id + " no found");
     }
 
     private DuplicateResourceException duplicatedEmail(String email) {
