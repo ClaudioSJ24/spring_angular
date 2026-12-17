@@ -1,10 +1,8 @@
 package com.sanchez.microservicios_usuarios.app.usuarios.models.dto;
 
-import jakarta.persistence.Column;
-
 import java.time.LocalDateTime;
 
-public record StudentDto(
+public record StudentResponse(
 
          Long id,
          String name,
