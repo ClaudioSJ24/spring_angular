@@ -4,6 +4,7 @@ import com.sanchez.microservicios_usuarios.app.usuarios.Services.StudentService;
 import com.sanchez.microservicios_usuarios.app.usuarios.models.dto.StudentRequest;
 import com.sanchez.microservicios_usuarios.app.usuarios.models.dto.StudentResponse;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,6 +14,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/students")
@@ -39,15 +41,14 @@ public class StudentController {
 
     }
 
-    @PostMapping
-    public ResponseEntity<?> createStudent(@Valid @RequestBody StudentRequest studentRequest){
+    @PostMapping()
+    public ResponseEntity<List<StudentResponse>> createStudents(
+            @RequestBody
+            @Size(min = 1, max = 100, message = "The list must contain between 1 and 100 students.")
+            List<@Valid StudentRequest> requests) {
 
-        StudentResponse createdStudentResponse = studentService.create(studentRequest);
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{id}")
-                .buildAndExpand(createdStudentResponse.id()).toUri();
-
-        return ResponseEntity.created(location).body(createdStudentResponse);
+        List<StudentResponse> created = studentService.createAll(requests);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @PutMapping("/{id}")
