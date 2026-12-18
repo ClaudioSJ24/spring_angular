@@ -50,6 +50,7 @@ public class StudentServiceImpl implements StudentService {
     }
 
     @Override
+    @Transactional
     public List<StudentResponse> createAll(List<StudentRequest> requests) {
         // 1. Normalized emails, in the same order as the list
         List<String> emails = requests.stream()
