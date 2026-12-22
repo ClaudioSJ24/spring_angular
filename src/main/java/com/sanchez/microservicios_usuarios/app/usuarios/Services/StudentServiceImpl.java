@@ -2,10 +2,10 @@ package com.sanchez.microservicios_usuarios.app.usuarios.Services;
 
 import com.sanchez.microservicios_usuarios.app.usuarios.exceptions.DuplicateResourceException;
 import com.sanchez.microservicios_usuarios.app.usuarios.exceptions.NotFoundException;
-import com.sanchez.microservicios_usuarios.app.usuarios.models.mappers.MapperStudent;
-import com.sanchez.microservicios_usuarios.app.usuarios.models.dto.StudentRequest;
-import com.sanchez.microservicios_usuarios.app.usuarios.models.dto.StudentResponse;
-import com.sanchez.microservicios_usuarios.app.usuarios.models.entity.Student;
+import com.sanchez.microservicio_commons.app.commons.models.mappers.MapperStudent;
+import com.sanchez.microservicio_commons.app.commons.models.dto.StudentRequest;
+import com.sanchez.microservicio_commons.app.commons.models.dto.StudentResponse;
+import com.sanchez.microservicio_commons.app.commons.models.entity.Student;
 import com.sanchez.microservicios_usuarios.app.usuarios.repositories.StudentRepository;
 
 import org.springframework.data.domain.Page;

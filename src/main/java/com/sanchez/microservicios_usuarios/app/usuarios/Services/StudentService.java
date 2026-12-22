@@ -1,7 +1,7 @@
 package com.sanchez.microservicios_usuarios.app.usuarios.Services;
 
-import com.sanchez.microservicios_usuarios.app.usuarios.models.dto.StudentRequest;
-import com.sanchez.microservicios_usuarios.app.usuarios.models.dto.StudentResponse;
+import com.sanchez.microservicio_commons.app.commons.models.dto.StudentRequest;
+import com.sanchez.microservicio_commons.app.commons.models.dto.StudentResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 

@@ -1,6 +1,6 @@
 package com.sanchez.microservicios_usuarios.app.usuarios.repositories;
 
-import com.sanchez.microservicios_usuarios.app.usuarios.models.entity.Student;
+import com.sanchez.microservicio_commons.app.commons.models.entity.Student;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
