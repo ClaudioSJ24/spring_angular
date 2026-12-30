@@ -4,18 +4,15 @@ import com.sanchez.microservicio_commons.app.commons.models.dto.StudentRequest;
 import com.sanchez.microservicio_commons.app.commons.models.dto.StudentResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import reactor.core.publisher.Mono;
 
 import java.util.List;
 
 
 public interface StudentService {
-    Page<StudentResponse> findAll(Pageable pageable);
-
-    StudentResponse findById(Long id);
-
-   List<StudentResponse> createAll(List<StudentRequest> requests);
-
-    StudentResponse update(Long id, StudentRequest request);
-
-    void deleteById(Long id);
+    Mono<Page<StudentResponse>> findAll(Pageable pageable);
+    Mono<StudentResponse> findById(Long id);
+    Mono<List<StudentResponse>> createAll(List<StudentRequest> requests);
+    Mono<StudentResponse> update(Long id, StudentRequest request);
+    Mono<Void> deleteById(Long id);
 }

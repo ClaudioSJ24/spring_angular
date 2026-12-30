@@ -2,10 +2,12 @@ package com.sanchez.microservicios_usuarios.app.usuarios;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.persistence.autoconfigure.EntityScan;
+import org.springframework.data.r2dbc.config.EnableR2dbcAuditing;
+import org.springframework.data.r2dbc.repository.config.EnableR2dbcRepositories;
 
 @SpringBootApplication
-@EntityScan({"com.sanchez.microservicio_commons.app.commons.models.entity"})
+@EnableR2dbcAuditing
+@EnableR2dbcRepositories
 public class MicroserviciosUsuariosApplication {
 
 	public static void main(String[] args) {
