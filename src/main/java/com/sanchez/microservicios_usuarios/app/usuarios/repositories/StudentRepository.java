@@ -1,6 +1,6 @@
 package com.sanchez.microservicios_usuarios.app.usuarios.repositories;
 
-import com.sanchez.microservicio_commons.app.commons.models.entity.Student;
+import com.sanchez.microservicios_usuarios.app.usuarios.models.entity.Student;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.r2dbc.repository.Query;
 import org.springframework.data.r2dbc.repository.R2dbcRepository;

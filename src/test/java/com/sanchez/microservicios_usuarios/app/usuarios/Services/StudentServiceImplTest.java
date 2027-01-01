@@ -1,9 +1,9 @@
 package com.sanchez.microservicios_usuarios.app.usuarios.Services;
 
-import com.sanchez.microservicio_commons.app.commons.models.dto.StudentRequest;
-import com.sanchez.microservicio_commons.app.commons.models.dto.StudentResponse;
-import com.sanchez.microservicio_commons.app.commons.models.entity.Student;
 import com.sanchez.microservicios_usuarios.app.usuarios.exceptions.DuplicateResourceException;
+import com.sanchez.microservicios_usuarios.app.usuarios.models.dto.StudentRequest;
+import com.sanchez.microservicios_usuarios.app.usuarios.models.dto.StudentResponse;
+import com.sanchez.microservicios_usuarios.app.usuarios.models.entity.Student;
 import com.sanchez.microservicios_usuarios.app.usuarios.repositories.StudentRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

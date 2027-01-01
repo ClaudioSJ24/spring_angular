@@ -1,11 +1,11 @@
 package com.sanchez.microservicios_usuarios.app.usuarios.Services;
 
-import com.sanchez.microservicio_commons.app.commons.models.entity.Student;
-import com.sanchez.microservicio_commons.app.commons.models.mappers.MapperStudent;
 import com.sanchez.microservicios_usuarios.app.usuarios.exceptions.DuplicateResourceException;
 import com.sanchez.microservicios_usuarios.app.usuarios.exceptions.NotFoundException;
-import com.sanchez.microservicio_commons.app.commons.models.dto.StudentRequest;
-import com.sanchez.microservicio_commons.app.commons.models.dto.StudentResponse;
+import com.sanchez.microservicios_usuarios.app.usuarios.models.dto.StudentRequest;
+import com.sanchez.microservicios_usuarios.app.usuarios.models.dto.StudentResponse;
+import com.sanchez.microservicios_usuarios.app.usuarios.models.entity.Student;
+import com.sanchez.microservicios_usuarios.app.usuarios.models.mapper.MapperStudent;
 import com.sanchez.microservicios_usuarios.app.usuarios.repositories.StudentRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -13,7 +13,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Mono;
+
+import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 
 @Service
@@ -93,19 +97,43 @@ public class StudentServiceImpl implements StudentService {
                 .map(Student::getEmail)
                 .toList();
 
-        return studentRepository
+        Set<String> seen = new HashSet<>();
+
+        Optional<String> duplicated = emails.stream()
+                .filter(email -> !seen.add(email))
+                .findFirst();
+
+        return duplicated.<Mono<List<StudentResponse>>>map(s -> Mono.error(duplicatedEmail(s))).orElseGet(() -> studentRepository
                 .findExistingEmail(emails)
                 //Converts a Flux<T> into a Mono<List<T>>
                 .collectList()
                 //Chains another reactive operation, such as a query
                 .flatMap(
                         existing -> existing.isEmpty()
-                ? studentRepository.saveAll(students)
+                                ? studentRepository.saveAll(students)
                                 //Transforms a value synchronously
                                 .map(MapperStudent::toResponse)
                                 //Converts a Flux<T> into a Mono<List<T>>
                                 .collectList()
-                :Mono.error(duplicatedEmail(String.join(", ", existing))));
+                                : Mono.error(duplicatedEmail(String.join(", ", existing)))));
+
+        /**
+         *
+         return studentRepository
+         .findExistingEmail(emails)
+         //Converts a Flux<T> into a Mono<List<T>>
+         .collectList()
+         //Chains another reactive operation, such as a query
+         .flatMap(
+         existing -> existing.isEmpty()
+         ? studentRepository.saveAll(students)
+         //Transforms a value synchronously
+         .map(MapperStudent::toResponse)
+         //Converts a Flux<T> into a Mono<List<T>>
+         .collectList()
+         :Mono.error(duplicatedEmail(String.join(", ", existing))));
+         */
+
     }
 
     /**

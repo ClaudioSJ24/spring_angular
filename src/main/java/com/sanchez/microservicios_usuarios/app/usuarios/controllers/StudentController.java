@@ -1,3 +1,6 @@
+/**
+ Con endpoints funcionales, el router define las rutas y el handler procesa cada petición. Reemplazan a StudentController.
+ El servicio y el repositorio no cambian.
 package com.sanchez.microservicios_usuarios.app.usuarios.controllers;
 
 import com.sanchez.microservicios_usuarios.app.usuarios.Services.StudentService;
@@ -60,3 +63,5 @@ public class StudentController {
     }
 
 }
+*
+        */
